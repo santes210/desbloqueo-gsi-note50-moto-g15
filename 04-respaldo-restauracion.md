@@ -1,9 +1,17 @@
-# 04 — Respaldo y restauración
+# 04 — Respaldo y restauración (paso a paso)
 
 ## 4.1 Respaldo completo (probado: 67 GB en ~33 min)
 
+**Paso 1 — Inventario primero (sin copiar nada):**
 ```bash
-BASE=moto-g15-backup-20261218; DEST=$BASE/shared-storage
+adb shell 'for d in DCIM Pictures Movies Download; do printf "%s: " "$d"; du -sh /storage/self/primary/$d | cut -f1; done'
+adb shell 'du -sh /storage/self/primary/Android/media'    # WhatsApp y apps
+```
+Anota los tamaños: sirven para verificar la copia al final.
+
+**Paso 2 — Carpeta destino y copia (carpeta por carpeta, con registro):**
+```bash
+BASE=moto-g15-backup-20261218; DEST=$BASE/shared-storage; LOG=$BASE/backup-pull.log
 for d in DCIM Pictures Movies Music Documents Download Recordings; do
   adb pull "/storage/self/primary/$d" "$DEST/$d"
 done
@@ -11,11 +19,15 @@ adb pull /storage/self/primary/Android/media "$DEST/Android/media"   # WhatsApp 
 for p in com.whatsapp com.zhiliaoapp.musically com.instagram.android com.facebook.katana; do
   adb pull "/storage/self/primary/Android/data/$p" "$DEST/Android/data/$p"
 done
+touch "$BASE/BACKUP-SHARED-DONE.txt"
 ```
 
-Contenido del Moto respaldado: DCIM 45 GB (3.884 archivos), Movies 14 GB, Pictures
-2.2 GB, Android/media 5.5 GB, Download 481 MB, Android/data 239 MB.
-El respaldo del realme se hizo igual (173 MB, casi todo un APK de WhatsApp).
+**Paso 3 — Verificar (antes de cualquier movimiento):**
+```bash
+du -sh "$DEST"/*          # debe calzar con el inventario (67 GB en el caso probado)
+ls -lh "$DEST/Android/media/com.whatsapp/WhatsApp/Databases/msgstore.db.crypt14"  # 84 MB
+```
+Respaldo del realme: mismo procedimiento (eran 173 MB, casi todo un APK).
 
 **Limitación honesta:** sin root no se copian los datos internos privados de apps
 (bases internas de TikTok/Instagram, sesiones). Instagram/Facebook casi no guardan
@@ -56,14 +68,15 @@ También: copiar con `cp -a` dentro del teléfono para fusionar carpetas que ya 
 
 ## 4.4 Restauración paso a paso (Moto con GSI)
 
-1. Con copia ya en el teléfono y WhatsApp **detenido**, abre WhatsApp y registra tu número.
-2. Elige **Restaurar** cuando ofrezca la copia local (debe detectar el msgstore de 84 MB).
-3. Sin tocar nada hasta que termine (varios minutos, batería conectada).
-4. Si pide clave/contraseña de 64 dígitos: parar, no inventar; ruta es Google Drive
+1. Copia completa ya en el teléfono y WhatsApp **detenido** (`am force-stop com.whatsapp`).
+2. Abre WhatsApp y registra tu número (setup de la ROM puede dejarlo preinstalado).
+3. Elige **Restaurar** cuando ofrezca la copia local (detecta el msgstore de 84 MB a diciembre).
+4. Sin tocar nada hasta que termine (varios minutos, batería conectada).
+5. Si pide clave/contraseña de 64 dígitos: parar, no inventar; ruta es Google Drive
    con la misma cuenta (verificación con contraseña de Google por FAQ oficial).
-5. Sin clave y sin Drive: los chats cifrados no se pueden abrir por nadie (diseño de
+6. Sin clave y sin Drive: los chats cifrados no se pueden abrir por nadie (diseño de
    cifrado); la **media sí queda** visible en galería/archivos.
-6. Tras restaurar: crear respaldo nuevo y **guardar la clave de 64 dígitos**
+7. Tras restaurar: crear respaldo nuevo y **guardar la clave de 64 dígitos**
    (WhatsApp → Ajustes → Chats → Copia de seguridad → Respaldo cifrado extremo a extremo).
 
 ## 4.5 Fondos de pantalla

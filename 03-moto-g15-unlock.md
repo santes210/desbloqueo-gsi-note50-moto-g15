@@ -34,6 +34,10 @@ Target config del chip (leído con mtkclient): **SBC=True, DAA=True, SLA=False**
 3. **Sesión BROM wedged**: tras cualquier crash/timeout, los siguientes handshake fallan.
    Solo se recupera **encendiendo Android normal** y reconectando apagado sin botones.
    El autosuspend USB de Linux no era la causa (probado con regla `power/control="on"`).
+4. **Truco mtkclient (diagnóstico):** su `init()` crashea en `setreg_disablewatchdogtimer` y se
+   cuelga en `get_meid()`. Se usa con **`--skipwdt` DESPUÉS del subcomando**
+   (`mtk.py gettargetconfig --skipwdt`) y con `get_meid()` saltado en la copia local
+   (`meid = None` en `mtk_preloader.py`). Con eso el *target config* cierra limpio.
 
 ## 3.3 Respaldo BROM antes de escribir (ya hecho, 253 MB)
 
@@ -47,11 +51,19 @@ Firmware de rescate en PC: `fastboot_lamu_g_user_15_VVTA35.51-137_...zip` (5.8 G
 
 ## 3.4 Corrida que funcionó (fase 1, sin prompts interactivos)
 
+> Preparación (una vez): regla udev con `power/control="on"`, batería alta,
+> `antumbra` v2 en `bin/`, `preloader_raw` del 158, DA_BR, script `tanuki-stage1.sh`
+> con lecturas extra. Después: **una sola corrida continua** — las pausas entre
+> comandos dejan la sesión DA cerrada y las lecturas siguientes fallan el handshake.
+
 ```bash
-# preparar: antumbra v2 en bin/, preloader_raw del 158, DA_BR, regla udev, batería alta
+# 1) Teléfono ENCENDIDO en Android (sesión fresca)
+# 2) En la PC corre la fase en espera:
 ./tanuki-stage1.sh     # ver herramientas/tanuki-stage1.sh (con lecturas extra agregadas)
-# teléfono apagado + cable USB, sin botones → sola hace:
-#   14 lecturas BROM → parches oem_mfd/proinfo/frp → preloader x2 → misc
+# 3) Teléfono: apagar por completo → conectar cable APAGADO, sin botones
+#    (si no enumera: Power una vez breve para despertar el puerto Preloader)
+# 4) Sin desconectar: sola hace 14 lecturas BROM → parches oem_mfd/proinfo/frp
+#    → preloader x2 → misc → marca STAGE1_DONE (~1 min)
 ```
 
 Resultado: `STAGE1_DONE`, 253 MB respaldados, parches y preloader escritos sin error.
@@ -67,7 +79,7 @@ Efecto visible: Android muestra la etiqueta **“Factory Mode”** en status bar
 Verificado: `unlocked: yes`, `kaeru v2.0.0-gd34d1d7-dirty`. El unlock **borró los datos**
 (respaldo de 67 GB ya estaba en PC). Android arrancó al setup inicial.
 
-## 3.6 Bootloop tras vbmeta flags3 — causa y rescate (documentado)
+## 3.6 Bootloop tras vbmeta flags=3 — causa y rescate (documentado)
 
 - Tras flashear `vbmeta_a`/`vbmeta_system_a` flags=3 (para la GSI), Android **dejó de arrancar**
   (fue a Recovery “No Command”, y luego logo en loop): la vbmeta vacía + el estado de cifrado
@@ -82,14 +94,18 @@ Verificado: `unlocked: yes`, `kaeru v2.0.0-gd34d1d7-dirty`. El unlock **borró l
      → Android arrancó al setup (estado `orange`).
 - Lección: **no flashees vbmeta flags=3 antes de tener Android arrancando limpio**,
   y tras restaurar vbmeta stock, limpia datos/metadata antes de juzgar el boot.
+- Salir del Recovery “No Command” sin botones: `adb reboot bootloader` desde la PC
+  (adbd de recovery responde) o Power+Vol- hasta el menú y *Reboot to bootloader*.
 
 ## 3.7 Flash de la GSI (entrada a fastbootd que sí funciona)
 
 Con kaeru, `fastboot reboot fastboot` manda a Recovery. La vía documentada para el G15 es:
 
 ```bash
-# desde Android (con depuración USB autorizada):
-adb reboot fastboot     # → fastbootd (is-userspace: yes)
+# 1) Completar el setup rápido en Android y activar Depuración USB en Opciones de desarrollador
+#    (Número de versión x7), autorizar la PC si pide
+# 2) Desde Android:
+adb reboot fastboot     # → fastbootd (is-userspace: yes) — NO "fastboot reboot fastboot"
 fastboot delete-logical-partition product_a
 fastboot delete-logical-partition system_ext_a
 fastboot erase system

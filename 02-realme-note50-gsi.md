@@ -12,51 +12,74 @@ Verificado por debugfs: APEX VNDK v28–**v34 (incluye v33)**, sin GApps, trae T
 Hash del `.xz`: `0a3f6398577128cdbe0bb0d06227daa6ab388bb1b65065e6ecb57f43b7e82648`.
 Respaldo alternativo: crDroid 13.1 Vanilla A17 (2.906 GiB descomprimida).
 
-## 2.2 Prueba reversible por DSU (recomendada primero)
-
-DSU **no** toca `system` ni el super. Requiere *decisión del usuario desbloqueado*;
-en builds `user` de producción `adb root` no existe, así que se usa la actividad oficial:
+Descarga y descompresión (una sola vez):
 
 ```bash
-gzip -1 -c system.img > system.img.gz            # DSU pide .gz sin sparse
+cd ~/Downloads/gsi-a17
+curl -fsSL -o Infinity-X-4.3-GSI_treble_arm64-ab-VANILLA-Official-20261205.img.xz \
+  https://github.com/Doze-off/ProjectInfinity-X_gsi/releases/download/2026-12-05/Infinity-X-4.3-GSI_treble_arm64-ab-VANILLA-Official-20261205.img.xz
+sha256sum *.img.xz          # debe coincidir con el hash de arriba
+xz -dk Infinity-X-*.img.xz  # queda system.img de 2.63 GiB
+```
+
+## 2.2 Prueba reversible por DSU (recomendada primero)
+
+DSU **no** toca `system` ni el super. En builds `user` de producción `adb root` no existe,
+así que se usa la actividad oficial de Google (método de developer.android.com/topic/dsu):
+
+```bash
+# 1) Comprimir sin sparse (DSU lo exige)
+gzip -1 -c system.img > system.img.gz
+# 2) Subir al teléfono
 adb push system.img.gz /storage/emulated/0/Download/
+# 3) Lanzar la instalación (con la pantalla desbloqueada)
 adb shell am start-activity -n com.android.dynsystem/com.android.dynsystem.VerificationActivity \
   -a android.os.image.action.START_INSTALL \
   -d file:///storage/emulated/0/Download/system.img.gz \
   --el KEY_SYSTEM_SIZE 2823573504 --el KEY_USERDATA_SIZE 8589934592
-# esperar notificación "El sistema dinámico está listo"
-adb shell 'gsi_tool enable -s'   # single-boot: al reiniciar vuelve solo a stock
-adb reboot
+# 4) Esperar la notificación "El sistema dinámico está listo" (1-2 min;
+#    "Instalación en curso: system partition [2/2]" → listo)
+adb shell 'gsi_tool status'        # debe decir: installed / disabled
+# 5) Primer arranque como GSI, SOLO esta vez (single-boot):
+adb shell 'gsi_tool enable -s'
+adb reboot                         # tarda ~2 min; si no arranca, vuelve solo a stock
 ```
 
-Resultado probado: **booteó Android 17 completo** (2.5 min aprox. a Android),
+Resultado probado en este equipo: **booteó Android 17 completo** a los ~135 s,
 `persist.sys.qcom-brightness=4095` ya aplicado por TrebleDroid y el **brillo físico respondió**
-al slider (confirmado por el usuario). Se regresó a stock con `gsi_tool disable` + `wipe`.
+al slider en la secuencia máximo (tracing 1.0) → bajo (0.09) → medio (0.70).
+Al finalizar: `gsi_tool disable` + `gsi_tool wipe` y borrar el `.img.gz` del teléfono.
 
 ## 2.3 Flasheo permanente por fastbootd
 
 > ⚠️ El `fastboot` 37 **se cuelga** en este bootloader al flashear vbmeta
 > (“Fetching super…” interminable, porque intenta leer el vbmeta actual para parcharlo
-> y el LK de Unisoc no responde el fetch). Solución: flashear una vbmeta vacía ya
-> generada con **flags=3** (verificación+verity off) usando el **fastboot r33.0.3**
-> (`herramientas/fastboot-r33.0.3`, flash plano, sin `--disable-*`).
+> y el LK de Unisoc no responde el fetch —también daña `fastboot fetch`, no soportado).
+> Solución: flashear una vbmeta vacía ya generada con **flags=3** usando el
+> **fastboot r33.0.3** (`herramientas/fastboot-r33.0.3`, flash plano, sin `--disable-*`).
 
 ```bash
 FB33=herramientas/fastboot-r33.0.3    # vbmeta: el viejo no hace fetch
 FB=~/android-sdk-local/platform-tools/fastboot   # resto: SDK 37
 
-# vbmeta (flags=3, generado con avbtool — ver herramientas/)
+# 1) vbmeta sin verificación (en este LK cada escritura reinicia solo a Android: es normal)
 $FB33 flash vbmeta_a herramientas/vbmeta_flags3.img
 $FB33 flash vbmeta_system_a herramientas/vbmeta_flags3.img
-# en este LK cada escritura de vbmeta reinicia solo a Android: es normal
+#    (si el ícono del teléfono queda en Preloader, Power+Vol- a fastboot y repetir)
 
-$FB reboot fastboot                     # entra a fastbootd (is-userspace: yes)
+# 2) fastbootd (en este equipo SÍ funciona con el LK stock)
+$FB reboot fastboot
+$FB getvar is-userspace              # yes
+
+# 3) Liberar espacio (la imagen no cabe sin esto)
 $FB delete-logical-partition product_a
-$FB delete-logical-partition system_ext_a   # la imagen no cabe sin esto (quedan 3.49 GiB libres)
+$FB delete-logical-partition system_ext_a
 $FB erase system
 $FB flash system Infinity-X-4.3-GSI_treble_arm64-ab-VANILLA-Official-20261205.img
-# esperado: system_a resultante 0xA84C5000 (2.848.387.072 B), 11 chunks OK
-TMPDIR=$HOME/Downloads/gsi-a17/tmpfmt $FB format:f2fs userdata   # -w de r33 no formatea en este LK
+#    esperado: system_a resultante 0xA84C5000 (2.848.387.072 B), 11 chunks OK
+
+# 4) Datos limpios (el -w de r33 no formatea en este LK)
+TMPDIR=$HOME/Downloads/gsi-a17/tmpfmt $FB format:f2fs userdata
 $FB erase metadata
 $FB reboot bootloader && $FB reboot
 ```

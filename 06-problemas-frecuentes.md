@@ -27,11 +27,13 @@
 | 23 | `gsi_tool install --help` = *must be root to install a GSI* | En builds user hace falta la actividad DSU, no gsi_tool directo | Intent `android.os.image.action.START_INSTALL` (ver 02-realme) |
 | 24 | Batería 5 %: el teléfono desaparece del USB al reiniciar | Descarga + reinicios BROM repetidos | Cargar ≥50 % (ideal 80 %+); no forzar BROM con batería baja |
 | 25 | `partition 'vbmeta_a' not found` en antumbra (intermitente) y lecturas encadenadas que fallan tras minutos de inactividad | La sesión DA se cierra si hay pausa entre comandos | Corrida **continua sin pausas** (estilo Tanuki) o relanzar la cadena; reintentar la lectura suelta suele funcionar |
+| 26 | `get_unlock_data` / `device-id` = *unknown command* (Moto G15) | Motorola eliminó esa vía en este equipo | Vía BROM Tanuki/Penumbra (ver 03) |
+| 27 | `oem_unlock_allowed=1` pero sin interruptor OEM (Samsung One UI 8) | Samsung quitó el desbloqueo oficial; la propiedad sola no alcanza | Solo herramientas de servicio de pago (no recomendado); dejar en stock si aplica |
 
 ## Reglas de oro
 
 1. **Sesión fresca siempre:** tras un timeout BROM, Android normal → apagar → reconectar.
 2. **Solo lectura primero** cuando hay un DA/herramienta nueva: lee `preloader` antes de escribir.
-3. **Cada escritura BROM cinta respaldos previos** en el mismo run (Tanuki lo hace por diseño).
+3. **Cada escritura BROM incluye respaldos previos** en el mismo run (Tanuki lo hace por diseño).
 4. **No mezclar métodos:** o DSU (reversible) o flash vivo (irreversible en el slot).
 5. **vbmeta flags=3 solo con Android arrancando limpio**; después, entrada a fastbootd por `adb reboot fastboot`.

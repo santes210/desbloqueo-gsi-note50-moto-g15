@@ -1,69 +1,104 @@
-# 01 — Diagnóstico por ADB / fastboot
+# 01 — Diagnóstico por ADB / fastboot (paso a paso)
 
-Hacer **antes** de cualquier cambio. Nada de esto modifica el teléfono.
+**Objetivo:** saber si el equipo acepta una GSI (Treble + VNDK + espacio) y en qué estado
+está el bootloader **antes de cambiar nada**. Todo lo de este archivo es solo lectura.
 
-## 1.1 Comandos base (teléfono encendido)
+## Paso 0 — Preparar la PC
 
 ```bash
 export PATH=$HOME/android-sdk-local/platform-tools:$PATH
+which adb fastboot; adb version; fastboot --version
+```
+Si `fastboot` no está en PATH pero `adb` sí, busca el binario:
+`find ~ -name fastboot -type f 2>/dev/null` (en este trabajo estaba en
+`~/android-sdk-local/platform-tools/fastboot` y en `~/Downloads/osint-phone/MVT/platform-tools/fastboot`).
+
+## Paso 1 — Conectar y autorizar
+
+1. En el teléfono: **Ajustes → Acerca del teléfono → toca “Número de versión” 7 veces**
+   → *“¡Ya eres desarrollador!”* (pide el PIN de pantalla).
+2. **Ajustes → Sistema → Opciones para desarrolladores → Depuración USB: ON**.
+3. Conecta el cable USB. Si sale **“¿Permitir depuración USB?”**, marca *Permitir* y OK.
+4. Verifica en la PC:
+
+```bash
 adb devices -l
-adb shell 'getprop ro.product.model; getprop ro.product.device; getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.build.display.id'
-# Treble / VNDK / vendor
-adb shell 'getprop ro.treble.enabled; getprop ro.vndk.version; getprop ro.vendor.build.version.sdk; getprop ro.product.first_api_level; getprop ro.product.cpu.abi; getprop ro.boot.dynamic_partitions; getprop ro.build.ab_update; getprop ro.boot.slot_suffix'
-# Bootloader
-adb shell 'getprop ro.boot.verifiedbootstate; getprop ro.boot.vbmeta.device_state; getprop ro.boot.flash.locked; getprop sys.oem_unlock_allowed'
-# Batería (mínimo 50% para BROM; ideal 80%+)
-adb shell 'dumpsys battery | grep -E "level|status|powered"'
+# debe salir: <serial> device   (si dice "unauthorized", autorizar en el teléfono;
+# si no sale nada, revisar cable/puerto y que el teléfono esté encendido)
+adb shell dumpsys battery | grep -E 'level|status'   # batería: mínimo 50% para BROM; ideal 80%+
 ```
 
-## 1.2 Lectura de claves
+## Paso 2 — Identidad y versión
 
-| Clave | realme Note 50 | Moto G15 |
+```bash
+adb shell 'getprop ro.product.model; getprop ro.product.device; getprop ro.build.version.release; getprop ro.build.version.sdk; getprop ro.build.display.id'
+```
+Esperado (ejemplos reales): `RMX3834 / RE5C9F / 15` o `moto g15 / lamu / 15`.
+
+## Paso 3 — Treble y VNDK (la puerta a las GSI)
+
+```bash
+adb shell 'getprop ro.treble.enabled; getprop ro.vndk.version; getprop ro.vendor.build.version.sdk; getprop ro.product.first_api_level'
+adb shell 'getprop ro.product.cpu.abi; getprop ro.product.cpu.abilist; getprop ro.boot.dynamic_partitions; getprop ro.build.ab_update; getprop ro.boot.slot_suffix'
+```
+
+| Dato | realme Note 50 | Moto G15 |
 |---|---|---|
 | `ro.treble.enabled` | `true` | `true` |
 | Vendor / VNDK | Android 13 / **33** | Android 15 / **35** |
-| `ro.product.first_api_level` | 33 | 35 |
+| `first_api_level` | 33 | 35 |
 | ABI | `arm64-v8a` (con 32 bits) | `arm64-v8a` (solo 64) |
-| Bootloader | desbloqueado (`orange`) | bloqueado (`green/locked`) |
-| `sys.oem_unlock_allowed` | 1 | 1 |
-| Super | 8 GiB | 8 GiB |
+| Particiones | dinámicas + Virtual A/B, slot `_a` | dinámicas + Virtual A/B, slot `_a` |
 
 La GSI debe ser **arm64-ab** (dynamic + A/B) e incluir APEX VNDK **≥ el del vendor**
 (realme necesita v33; Moto G15 trae v34 — Infinity A17 trae v28–v34).
 
-## 1.3 Particiones lógicas (fastbootd)
+## Paso 4 — Bootloader
+
+```bash
+adb shell 'getprop ro.boot.verifiedbootstate; getprop ro.boot.vbmeta.device_state; getprop ro.boot.flash.locked; getprop sys.oem_unlock_allowed'
+# unlocked de verdad se ve como:  verifiedbootstate=orange + device_state=unlocked + flash.locked=0
+# bloqueado: green + locked (aunque oem_unlock_allowed=1 → intentable, no desbloqueado)
+```
+
+## Paso 5 — Particiones lógicas en fastbootd (solo lectura)
 
 ```bash
 adb reboot bootloader
-fastboot getvar unlocked; fastboot getvar current-slot
-fastboot reboot fastboot            # solo funciona con bootloader stock; con kaeru puede mandar a recovery
-fastboot getvar is-userspace        # debe decir yes
+fastboot getvar unlocked; fastboot getvar current-slot; fastboot getvar is-userspace  # debe decir no (LK)
+fastboot reboot fastboot                # OJO: con kaeru en el Moto G15 esto manda a Recovery;
+                                         # en ese equipo usa "adb reboot fastboot" desde Android
+fastboot getvar is-userspace            # debe decir yes (fastbootd)
 fastboot getvar partition-size:system_a
 fastboot getvar partition-size:product_a
 fastboot getvar partition-size:system_ext_a
 fastboot getvar partition-size:vendor_a
 fastboot getvar partition-size:super
+fastboot reboot bootloader && fastboot reboot   # volver a Android
 ```
 
-En el Moto G15 con kaeru, `fastboot reboot fastboot` **no** entra a fastbootd
-(manda a Recovery “No Command”). La vía que funciona es **`adb reboot fastboot`
-desde Android** (ver `03-moto-g15-unlock.md`).
+Regla de espacio: la imagen GSI (~2.6–2.9 GiB) debe caber en el grupo tras borrar
+`product` **y** `system_ext` lógicas. En el realme solo quedaban 0.84 GiB libres;
+en el Moto G15 había ~3.3 GiB.
 
-## 1.4 Vigilar el USB/BROM (MediaTek)
-
-- `lsusb`: `0e8d:2000` = Preloader, `0e8d:0003` = BootROM real, `22b8:2e80/81` = Android/fastboot Motorola.
-- Regla udev necesaria en Linux (`/etc/udev/rules.d/52-mtk.rules`):
-  ```
-  SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666", TAG+="uaccess", ATTR{power/control}="on"
-  ```
-  (el `power/control="on"` desactiva el autosuspend que corta sesiones BROM).
-- **Sesión fresca:** tras cualquier crash/timeout BROM, el Preloader queda *wedged*
-  (handshake falla en todo). Solo se recupera **encendiendo Android normal** y reconectando apagado.
-
-## 1.5 Brillo / luces (diagnóstico rápido)
+## Paso 6 — Brillo / luces (diagnóstico rápido)
 
 ```bash
 adb shell 'getprop persist.sys.qcom-brightness; getprop persist.sys.phh.backlight.scale; getprop persist.sys.phh.linear_brightness; getprop debug.tracing.screen_brightness; settings get system screen_brightness'
 adb shell 'service check android.hardware.light.ILights/default'
 ```
 Ver `05-ajustes-gsi-brillo-aod.md`.
+
+## Paso 7 — USB/BROM en MediaTek (solo Moto, antes de Tanuki)
+
+1. Regla udev en `/etc/udev/rules.d/52-mtk.rules` (con `power/control="on"`):
+   ```
+   SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666", TAG+="uaccess", ATTR{power/control}="on"
+   sudo udevadm control --reload-rules && sudo udevadm trigger
+   ```
+2. `lsusb`: `0e8d:2000` = Preloader, `0e8d:0003` = BootROM real, `22b8:*` = Android/fastboot.
+3. **Sesión fresca:** tras cualquier crash/timeout BROM, el Preloader queda *wedged*
+   (todo handshake falla). Solo se recupera **encendiendo Android normal** y
+   reconectando apagado sin botones. No reintentar sobre la sesión trabada.
+4. Conexión para BROM: apagar por completo → conectar cable apagado **sin botones**
+   (Preloader) o con **Vol+ sostenido** si se busca BootROM. Sin tocar nada durante la corrida.

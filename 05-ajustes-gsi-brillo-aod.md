@@ -1,4 +1,4 @@
-# 05 — Ajustes de la GSI: brillo y Always On Display
+# 05 — Ajustes de la GSI: brillo y Always On Display (paso a paso)
 
 ## 5.1 Brillo que no sube (Unisoc realme Note 50, probado)
 
@@ -33,6 +33,10 @@ adb shell 'getprop persist.sys.qcom-brightness; getprop persist.sys.phh.backligh
 el % marcado sobre 4095; como la percepción del ojo es logarítmica, un 50 % lineal se
 *ve* más brillante (~75 % perceptual). Por eso al activar lineal “se sube solo”.
 Con lineal OFF el slider se ve normal y el panel sigue completo gracias a la escala alternativa.
+
+**Barrita que rebota (el último detalle):** si al soltar la barrita vuelve a subir,
+apaga y vuelve a encender **Force alternate backlight scale** en TrebleDroidApp
+y deja **lineal apagado**. Con eso quedó estable y sobrevive reinicios.
 
 En **MediaTek (Moto G15)** el brillo va en escala 255 normal: no necesita nada de esto;
 la prueba 1.0 → 0.09 → 0.70 respondió bien de fábrica en la GSI.
