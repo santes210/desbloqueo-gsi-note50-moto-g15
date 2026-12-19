@@ -5,13 +5,16 @@ está el bootloader **antes de cambiar nada**. Todo lo de este archivo es solo l
 
 ## Paso 0 — Preparar la PC
 
+El repositorio ya trae `adb` y `fastboot`, no hay que descargarlos:
+
 ```bash
-export PATH=$HOME/android-sdk-local/platform-tools:$PATH
-which adb fastboot; adb version; fastboot --version
+cd <carpeta-del-repo>
+export PATH="$PWD/herramientas/platform-tools:$PATH"   # adb + fastboot 37.0.3 incluidos
+which adb fastboot; adb version; fastboot --version   # deben apuntar a herramientas/platform-tools
 ```
-Si `fastboot` no está en PATH pero `adb` sí, busca el binario:
-`find ~ -name fastboot -type f 2>/dev/null` (en este trabajo estaba en
-`~/android-sdk-local/platform-tools/fastboot` y en `~/Downloads/osint-phone/MVT/platform-tools/fastboot`).
+
+Si prefieres tu propio SDK, sirve igual cualquiera de las dos rutas. El `fastboot r33.0.3`
+de `herramientas/` se reserva **solo** para flashear vbmeta (ver guía 02).
 
 ## Paso 1 — Conectar y autorizar
 

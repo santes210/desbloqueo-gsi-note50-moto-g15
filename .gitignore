@@ -17,3 +17,6 @@ phone-user-backup-*/
 
 !herramientas/preloader_raw-158.img
 !herramientas/vbmeta_flags3.img
+
+!herramientas/tanuki/bin/*.bin
+!herramientas/tanuki/bin/*.img

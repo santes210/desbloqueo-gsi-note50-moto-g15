@@ -20,6 +20,10 @@ con URL + SHA256 en su propia carpeta de trabajo `~/Downloads/gsi-a17/`.
 | `tanuki-stage1.sh` | Fase BROM continua (respaldos+parches+preloader+misc, con lecturas extra) | Copiado de `tanuki-investigacion/extracted/` — correr **dentro** de esa carpeta (usa `bin/`) |
 | `tanuki-stage2.sh` | Desbloqueo + kaeru por fastboot | Correr desde `tanuki-investigacion/` (usa `extracted/bin/fastboot`) |
 | `fastboot-r33.0.3` | fastboot viejo para flashear vbmeta sin fetch (Unisoc) | https://dl.google.com/android/repository/platform-tools_r33.0.3-linux.zip |
+| `platform-tools/adb` + `platform-tools/fastboot` (37.0.3) | **ADB y fastboot incluidos** para no descargar nada | De `platform-tools-latest-linux.zip` (Google). Uso: `export PATH="$PWD/herramientas/platform-tools:$PATH"` |
+| `52-mtk.rules` | Regla udev MediaTek ya configurada (con `power/control="on"`) | `sudo cp 52-mtk.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger` |
+| `tanuki/` (carpeta lista para correr) | `tanuki-stage1.sh` + `tanuki-stage2.sh` con su `bin/` completo | `cd tanuki && ./tanuki-stage1.sh` — ya trae antumbra v2, DA_BR, preloader 158, kaeru, boot-bootloader.bin y fastboot |
+| `mtk_preloader-patched.py` | Copia del parche de mtkclient (salta `get_meid()` que se cuelga) | Reemplaza `mtkclient/Library/mtk_preloader.py` en tu clon de mtkclient |
 
 ## Imágenes grandes (descargas, no duplicadas aquí)
 

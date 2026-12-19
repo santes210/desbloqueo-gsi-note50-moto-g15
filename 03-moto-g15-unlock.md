@@ -69,8 +69,8 @@ Firmware de rescate en PC: `fastboot_lamu_g_user_15_VVTA35.51-137_...zip` (5.8 G
 
 ```bash
 # 1) Teléfono ENCENDIDO en Android (sesión fresca)
-# 2) En la PC corre la fase en espera:
-./tanuki-stage1.sh     # ver herramientas/tanuki-stage1.sh (con lecturas extra agregadas)
+# 2) En la PC corre la fase en espera (carpeta lista para correr, con bin/ completo):
+cd herramientas/tanuki && ./tanuki-stage1.sh   # ya trae antumbra v2, DA_BR, preloader 158 y kaeru
 # 3) Teléfono: apagar por completo → conectar cable APAGADO, sin botones
 #    (si no enumera: Power una vez breve para despertar el puerto Preloader)
 # 4) Sin desconectar: sola hace 14 lecturas BROM → parches oem_mfd/proinfo/frp
