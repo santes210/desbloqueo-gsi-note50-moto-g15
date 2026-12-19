@@ -52,3 +52,26 @@ con URL + SHA256 en su propia carpeta de trabajo `~/Downloads/gsi-a17/`.
 SUBSYSTEM=="usb", ATTR{idVendor}=="0e8d", MODE="0666", TAG+="uaccess", ATTR{power/control}="on"
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
+
+## Desbloqueo realme Note 50 (CVE-2022-38694 — Unisoc UMS9230, TomKing062)
+
+Carpeta `herramientas/realme-cve/` con las herramientas que se usaron para desbloquear el
+bootloader del realme Note 50 RMX3834/RE5C9F y por qué quedó reportado como `orange`.
+
+| Archivo | Para qué |
+|---|---|
+| `spd_dump` (linux) | Enviar payloads al BootROM del Unisoc en modo download (teléfono apagado, Power + Vol− al conectar USB) | sha256 `c7460757bf2442f93c9b5d8f0d4d939d3b98f72c0719566e9e631b87af108cab` |
+| `chsize` (linux) | Ajustar el tamaño de `uboot.bin` para parchear el SPL | sha256 `c9c26dc5c1e22192e5c54545ceb524877be7a6a6c74839424d07bdff52bc527f` |
+| `gen_spl-unlock` (linux) | Generar `spl-unlock.bin` con el bypass de firma del BootROM (exploit CVE-2022-38694) | sha256 `ae094616391466af39ae0fc7ca0f43cf12d2c54f0c5878ffa132865bd40318fd` |
+| `spl-unlock.bin` | Binario de desbloqueo que se carga vía `spd_dump` | sha256 `dca01cb14047ead34fcea55cbf40cfb818beed2ebc6aa6afbabd5a9c5117758b` |
+| `ums9230_Realme_Note_50_RMX3834.zip` (payload oficial) | sha256 `046fe231cbec7350e8ebd4813e4bdb8b339b2ceefee13a35954a743250597db3` | `github.com/TomKing062/CVE-2022-38694_unlock_bootloader/releases` |
+| `u-boot-spl-16k-sign.bin`, `uboot_bak.bin`, `fdl1-dl.bin`, `fdl1-sign.bin`, `fdl2-dl.bin`, `fdl2-cboot.bin` | Bloques cargados al BootROM/FDL para entrar al modo download y escribir el SPL desbloqueado. |
+| `Channel9.dll`, `Channel.ini`, `misc-wipe.bin`, `custom_exec_no_verify_65015f08.bin`, `pgpt.bin`, `boot.bin`, `m.bin` | Soporte de canal/partición del flujo Unisoc. |
+| `unlock_autopatch_9230.bat` | Script de referencia (Windows) que orquesta: buscar puerto → cargar FDL → `gen_spl-unlock` → `spd_dump` → escribir `uboot` → reiniciar → verificar unlock (lectura de `miscdata`). |
+
+**Cómo quedó desbloqueado el realme (resumen):**
+1. Los comandos estándar fallaron: `fastboot flashing unlock` → `unknown cmd`, `fastboot oem unlock` → `unlock bootloader fail`. Sin borrado de datos.
+2. La vía que funcionó fue el exploit público **CVE-2022-38694** de Unisoc (TomKing062), específico para UMS9230 con el asset `ums9230_Realme_Note_50_RMX3834.zip`.
+3. Flujo: teléfono apagado → conectar USB manteniendo **Power + Vol− 7–10 s** (modo download Unisoc, dispositivo `1782:4d00`) → cargar payload con `spd_dump` que evita la firma del BootROM → reiniciar a fastboot → `flashing unlock` → **borrado total de fábrica** y bootloader en estado `orange` (desbloqueado).
+4. Riesgo: interrumpiendo puede quedar brick duro; sin el firmware SPD/UBOOT de rescate no se recupera fácilmente. Batería al 100 % y no desconectar durante el proceso.
+5. Ese desbloqueo es el motivo por el que el realme Note 50 puede usar DSU/GSI sin pasar por Tanuki (la guía 03 solo aplica al Moto G15 MediaTek).

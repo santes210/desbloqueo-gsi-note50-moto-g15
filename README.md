@@ -27,6 +27,7 @@ Documentación de trabajo real, probada en dos teléfonos personales:
 | `06-problemas-frecuentes.md` | Tabla de síntomas → causa → solución (25 fallos reales y cómo se resolvieron) |
 | `SUBIR-A-GITHUB.md` | Cómo publicar este repositorio en GitHub (opción `gh` y manual) |
 | `herramientas/` | Herramientas completas + `INVENTARIO.md` (hashes y descargas de imágenes grandes) |
+| `herramientas/realme-cve/` | **Desbloqueo bootloader realme Note 50 (CVE-2022-38694)**: spd_dump, gen_spl-unlock, chsize, spl-unlock.bin, FDL y el zip del payload oficial del equipo (`ums9230_Realme_Note_50_RMX3834.zip` de TomKing062). Con esto el realme quedó desbloqueado (`orange`) sin usar Tanuki (que es solo para el Moto G15 MediaTek) |
 
 ## Ruta rápida por equipo
 

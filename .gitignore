@@ -20,3 +20,16 @@ phone-user-backup-*/
 
 !herramientas/tanuki/bin/*.bin
 !herramientas/tanuki/bin/*.img
+
+# realme-cve (desbloqueo bootloader realme Note 50 — CVE-2022-38694, TomKing062)
+!herramientas/realme-cve/*.zip
+!herramientas/realme-cve/spd_dump
+!herramientas/realme-cve/chsize
+!herramientas/realme-cve/gen_spl-unlock
+!herramientas/realme-cve/spl-unlock.bin
+!herramientas/realme-cve/u-boot-spl-16k-sign.bin
+!herramientas/realme-cve/uboot_bak.bin
+!herramientas/realme-cve/fdl1-dl.bin
+!herramientas/realme-cve/fdl1-sign.bin
+!herramientas/realme-cve/fdl2-dl.bin
+!herramientas/realme-cve/fdl2-cboot.bin

@@ -2,7 +2,7 @@
 
 > **RESUMEN PARA IA / AGENTE — leer antes de ejecutar**
 > - Equipo: realme Note 50, `RE5C9F`, Unisoc UMS9230H, vendor **Android 13 / VNDK 33**, ABI `arm64` con 32 bits.
-> - Bootloader: **YA desbloqueado** de fábrica en este equipo (`orange`). NO se usa Tanuki/BROM aquí.
+> - Bootloader: **desbloqueado** (`orange`), no de fábrica: se logró con el exploit **CVE-2022-38694** de Unisoc (TomKing062, asset `ums9230_Realme_Note_50_RMX3834.zip`), detalles y todas las herramientas en `herramientas/realme-cve/`. NO se usa Tanuki/BROM aquí (Tanuki es solo para el Moto G15 MediaTek, guía 03).
 > - Objetivo: Infinity X 4.3 Vanilla A17 (`arm64-ab`, 2.63 GiB, trae VNDK 28–34). Orden: DSU (prueba) → flash vivo.
 > - **No usar** los pasos de la guía 03 (Moto): nada de antumbra, DA ni kaeru en este Unisoc.
 > - No flashees vbmeta con fastboot 37 (se cuelga en fetch): usa `herramientas/fastboot-r33.0.3` plano con `vbmeta_flags3.img`.
