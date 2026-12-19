@@ -1,0 +1,19 @@
+# Imágenes y firmwares grandes: descargar desde los enlaces de INVENTARIO.md
+*.img
+*.img.xz
+*.xz
+*.gz
+*.zip
+*.bin
+!herramientas/*.bin
+backups*/
+logs*/
+*.log
+.DS_Store
+# respaldos personales NUNCA se suben
+*-backup-*/
+moto-g15-backup-*/
+phone-user-backup-*/
+
+!herramientas/preloader_raw-158.img
+!herramientas/vbmeta_flags3.img
