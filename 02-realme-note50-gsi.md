@@ -1,5 +1,13 @@
 # 02 — realme Note 50 (RMX3834 / RE5C9F) — GSI Android 17
 
+> **RESUMEN PARA IA / AGENTE — leer antes de ejecutar**
+> - Equipo: realme Note 50, `RE5C9F`, Unisoc UMS9230H, vendor **Android 13 / VNDK 33**, ABI `arm64` con 32 bits.
+> - Bootloader: **YA desbloqueado** de fábrica en este equipo (`orange`). NO se usa Tanuki/BROM aquí.
+> - Objetivo: Infinity X 4.3 Vanilla A17 (`arm64-ab`, 2.63 GiB, trae VNDK 28–34). Orden: DSU (prueba) → flash vivo.
+> - **No usar** los pasos de la guía 03 (Moto): nada de antumbra, DA ni kaeru en este Unisoc.
+> - No flashees vbmeta con fastboot 37 (se cuelga en fetch): usa `herramientas/fastboot-r33.0.3` plano con `vbmeta_flags3.img`.
+> - Entrada a fastbootd en este equipo SÍ funciona con `fastboot reboot fastboot` (LK stock).
+
 Equipo: Unisoc UMS9230H (T7225), vendor Android 13 / VNDK **33**, bootloader **ya desbloqueado**,
 super 8 GiB con solo ~0.84 GiB libres en `group_unisoc_a`.
 

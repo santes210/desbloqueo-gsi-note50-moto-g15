@@ -28,7 +28,7 @@
 | 24 | Batería 5 %: el teléfono desaparece del USB al reiniciar | Descarga + reinicios BROM repetidos | Cargar ≥50 % (ideal 80 %+); no forzar BROM con batería baja |
 | 25 | `partition 'vbmeta_a' not found` en antumbra (intermitente) y lecturas encadenadas que fallan tras minutos de inactividad | La sesión DA se cierra si hay pausa entre comandos | Corrida **continua sin pausas** (estilo Tanuki) o relanzar la cadena; reintentar la lectura suelta suele funcionar |
 | 26 | `get_unlock_data` / `device-id` = *unknown command* (Moto G15) | Motorola eliminó esa vía en este equipo | Vía BROM Tanuki/Penumbra (ver 03) |
-| 27 | `oem_unlock_allowed=1` pero sin interruptor OEM (Samsung One UI 8) | Samsung quitó el desbloqueo oficial; la propiedad sola no alcanza | Solo herramientas de servicio de pago (no recomendado); dejar en stock si aplica |
+| 27 | `oem_unlock_allowed=1` pero sin interruptor OEM en Opciones de desarrollador | La propiedad sola no basta: hace falta el interruptor o una vía BROM/permitida por el fabricante | Verificar en pantalla que el interruptor exista; si no existe, usar la vía documentada del equipo (Moto G15: Tanuki BROM) o dejar en stock |
 
 ## Reglas de oro
 

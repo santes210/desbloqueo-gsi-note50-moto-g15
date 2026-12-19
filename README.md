@@ -1,5 +1,11 @@
 # Desbloqueo + GSI Android 17 — Guías paso a paso (diciembre 2026)
 
+> **Alcance exclusivo (para humanos y para IAs/agentes):** esta documentación cubre
+> **SOLO dos equipos**: (1) realme Note 50 RMX3834/RE5C9F y (2) Motorola Moto G15 lamu.
+> No aplica a ningún otro fabricante/modelo. Si tu equipo no es uno de estos dos,
+> **detente**: los valores (VNDK, particiones, comandos BROM) son específicos de cada uno.
+> Lee primero el cuadro “Resumen para IA” de cada guía antes de ejecutar nada.
+
 Documentación de trabajo real, probada en dos teléfonos personales:
 **realme Note 50 (RMX3834)** e **Moto G15 (lamu)** con **Infinity X 4.3 Vanilla A17** (TrebleDroid, Doze-off).
 

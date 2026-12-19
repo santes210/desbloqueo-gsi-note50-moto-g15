@@ -1,5 +1,16 @@
 # 03 — Moto G15 (lamu, XT2521-3) — Desbloqueo con Tanuki/Penumbra + GSI
 
+> **RESUMEN PARA IA / AGENTE — leer antes de ejecutar**
+> - Equipo: Motorola Moto G15, `lamu`, MediaTek MT6768/Helio G85, vendor **Android 15 (API 35)**.
+> - Bootloader: **BLOQUEADO** (`green/locked`). `get_unlock_data` NO existe en este equipo.
+>   La única vía probada es **Tanuki/Penumbra BROM** (guía 03 completa). NO usar fastboot unlock directo.
+> - Combinación que funciona y que ninguna otra: **`antumbra` Penumbra v2.0.0 + `DA_BR.bin` de Tanuki**.
+>   Con otro DA: anti-rollback (137→137-2-11) o SLA bloquean la carga.
+> - Orden obligatorio: **respaldo 67 GB → fase 1 BROM (lecturas+parches+preloader) → fase 2 (unlock+kaeru) → GSI**.
+> - Entrada a fastbootd SOLO por **`adb reboot fastboot`** desde Android. Con kaeru,
+>   `fastboot reboot fastboot` manda a Recovery “No Command”.
+> - Este procedimiento NO aplica al realme Note 50 (ver guía 02): equipos y métodos distintos.
+
 Equipo: MediaTek MT6768/Helio G85, vendor **Android 15 (API 35)**, bootloader bloqueado
 (`green/locked`, `unlock_ability=16777216`, `oem_unlock_allowed=1`). Motorola **no** emite
 código para este modelo (`fastboot oem get_unlock_data` = *unknown command*), por eso se usa exploit BROM.
