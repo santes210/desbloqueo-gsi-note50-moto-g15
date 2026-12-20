@@ -2,7 +2,7 @@
 
 | # | Síntoma | Causa | Solución que funcionó |
 |---|---|---|---|
-| 1 | `fastboot` no existe en PATH | Solo estaba en `~/android-sdk-local/...` / carpeta MVT | Usar ruta completa o exportar PATH |
+| 1 | `fastboot` no existe en PATH | No estaba en el PATH (antes solo en el SDK local / carpeta MVT) | Usar el incluido en el repo: `export PATH="$PWD/herramientas/platform-tools:$PATH"` (guía 01, paso 0) |
 | 2 | `fastboot fetch` / vbmeta con `--disable-*` se cuelga en “Fetching super” | El fastboot 37 intenta leer el vbmeta actual y el LK Unisoc/MediaTek no responde el fetch | vbmeta vacía **flags=3** + **fastboot r33.0.3** en flash plano (sin `--disable-*`) |
 | 3 | `fastboot reboot fastboot` manda a **Recovery “No Command”** (kaeru/Moto G15) | El `reboot fastboot` de kaeru no entra a fastbootd | Desde Android: **`adb reboot fastboot`** (vía documentada para G15) |
 | 4 | DSU instalada pero el invitado no bootea en equipo bloqueado; `sys.boot.reason = reboot,dm-verity_device_corrupted` | El bootloader bloqueado rechaza GSI sin firma del fabricante | Desbloquear primero (Moto: Tanuki; realme ya venía desbloqueado) |

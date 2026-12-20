@@ -68,7 +68,7 @@ Al finalizar: `gsi_tool disable` + `gsi_tool wipe` y borrar el `.img.gz` del tel
 
 ```bash
 FB33=herramientas/fastboot-r33.0.3    # vbmeta: el viejo no hace fetch
-FB=~/android-sdk-local/platform-tools/fastboot   # resto: SDK 37
+FB=herramientas/platform-tools/fastboot   # resto: el incluido en el repo (37.0.3)
 
 # 1) vbmeta sin verificación (en este LK cada escritura reinicia solo a Android: es normal)
 $FB33 flash vbmeta_a herramientas/vbmeta_flags3.img

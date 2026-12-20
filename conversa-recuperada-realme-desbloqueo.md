@@ -20,7 +20,7 @@ instalame todo, y dime cuanto espacio ocupa.
 
 ## usuario — 2026-12-17 21:53
 
-haber haz la prueba e investiga un numero random emmm, +522215902522
+haber haz la prueba e investiga un numero random emmm, +52XXXXXXXXXX [número redactado antes de publicar]
 
 ## usuario — 2026-12-17 21:56
 

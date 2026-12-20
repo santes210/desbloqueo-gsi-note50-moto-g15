@@ -84,8 +84,10 @@ Efecto visible: Android muestra la etiqueta **“Factory Mode”** en status bar
 
 ```bash
 # teléfono en AP Fastboot (Power+Vol- desde apagado), cable USB
-./tanuki-stage2.sh     # fastboot flashing unlock → confirmar EN EL TELÉFONO (Vol+ Yes, Power OK)
+cd herramientas/tanuki && ./tanuki-stage2.sh
+                       # fastboot flashing unlock → confirmar EN EL TELÉFONO (Vol+ Yes, Power OK)
                        # → flash lk_a/lk_b lamu-kaeru.bin → reboot-bootloader → oem kaeru-version
+# (también funciona desde arriba: herramientas/tanuki-stage2.sh delega en esta misma carpeta)
 ```
 Verificado: `unlocked: yes`, `kaeru v2.0.0-gd34d1d7-dirty`. El unlock **borró los datos**
 (respaldo de 67 GB ya estaba en PC). Android arrancó al setup inicial.
