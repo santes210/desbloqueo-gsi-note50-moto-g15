@@ -33,3 +33,22 @@ phone-user-backup-*/
 !herramientas/realme-cve/fdl1-sign.bin
 !herramientas/realme-cve/fdl2-dl.bin
 !herramientas/realme-cve/fdl2-cboot.bin
+# Insumos pequeños del payload oficial (ver INVENTARIO.md): se versionan para que
+# el flujo realme funcione tras un clone, sin tener que descomprimir el zip.
+!herramientas/realme-cve/misc-wipe.bin
+!herramientas/realme-cve/custom_exec_no_verify_65015f08.bin
+!herramientas/realme-cve/fdl2-sign.bin
+# Dumps GENERADOS por spd_dump en la corrida (salidas, no insumos): NUNCA se
+# versionan. Quedan ignorados por el *.bin de arriba:
+#   boot.bin (dump de boot, 64 MB), m.bin (lectura de miscdata),
+#   pgpt.bin (tabla de particiones), splloader.bin / uboot.bin (dumps del equipo)
+herramientas/realme-cve/boot.bin
+herramientas/realme-cve/m.bin
+herramientas/realme-cve/pgpt.bin
+herramientas/realme-cve/splloader.bin
+herramientas/realme-cve/uboot.bin
+
+# Estado local de antumbra y cachés de Python
+.antumbra_state
+__pycache__/
+*.pyc

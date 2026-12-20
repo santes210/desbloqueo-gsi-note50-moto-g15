@@ -57,7 +57,7 @@ KAERU="$SCRIPT_DIR/bin/lamu-kaeru.bin"
 BOOT_MSG="$SCRIPT_DIR/bin/boot-bootloader.bin"
 
 printf '%s' "$CLEAR"
-rm -rf .antumbra_state 2>/dev/null || true
+rm -rf "$SCRIPT_DIR/.antumbra_state" .antumbra_state 2>/dev/null || true
 
 log ""
 warn "!! THIS IS A FREE TOOL BY r0rt1z2 & shomy !!"
